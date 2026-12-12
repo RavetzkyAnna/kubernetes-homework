@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: {{ .Release.Namespace }}
+data:
+  default.conf: |
+    server {
+        listen 80;
+        server_name localhost;
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+        location /api/ {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }};
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+        }
+        location /health {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }}/health;
+        }
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-html
+  namespace: {{ .Release.Namespace }}
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="hu">
+    <head>
+      <meta charset="UTF-8">
+      <title>{{ .Values.nginx.htmlTitle }}</title>
+      <style>
+        body { font-family: sans-serif; max-width: 780px; margin: 2.5rem auto; padding: 0 1rem; background: #f4f6f9; }
+        .card { background: #fff; padding: 1.75rem; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+        button { background: #2563eb; color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; cursor: pointer; margin-right: 0.5rem; }
+        pre { background: #0f172a; color: #38bdf8; padding: 1rem; border-radius: 8px; }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <h1>{{ .Values.nginx.htmlTitle }}</h1>
+        <button onclick="callApi('/api/message')">/api/message</button>
+        <button onclick="callApi('/api/info')">/api/info</button>
+        <button onclick="callApi('/api/compute?seconds=3')">/api/compute</button>
+        <pre id="output">Várakozás kérésre...</pre>
+      </div>
+      <script>
+        async function callApi(p) {
+          const r = await fetch(p);
+          document.getElementById('output').textContent = JSON.stringify(await r.json(), null, 2);
+        }
+      </script>
+    </body>
+    </html>

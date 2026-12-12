@@ -1,0 +1,6 @@
+apiVersion: v2
+name: x5nk3phw
+description: Multi-component Two-Tier Web Application Helm Chart (Ravetzky Anna - X5NK3P)
+type: application
+version: 1.0.0
+appVersion: "2.0"
