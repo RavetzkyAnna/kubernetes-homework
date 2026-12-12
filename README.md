@@ -219,3 +219,38 @@ A teljes alkalmazást becsomagoltam a `helm/x5nk3phw` Helm chartba (`Chart.yaml`
 
 > **\[![alt text](image-16.png)\]**
 > *Kép tartalma:* A `helm uninstall x5nk3phw -n x5nk3p` eredménye (erőforrások törlődtek, a namespace megmaradt), majd a sikeres visszatelepítés.
+
+## 10. Tesztelési eredmények (Test Results)
+
+Az alábbi összefoglaló táblázat a feladatkiírás 10.1 pontjában szereplő 16 tesztforgatókönyvet gyűjti össze. Minden teszthez megadtam, hogy a dokumentáció melyik fejezetében, melyik képernyőképen (terminálkimeneten) igazolható az eredmény.
+
+| Nr. | Teszt | Elvárt eredmény | Státusz | Igazolás (fejezet / kép) |
+| :-: | :---- | :-------------- | :-----: | :----------------------- |
+| 1 | Frontend elérése | Az Nginx visszaadja a HTML oldalt | ✅ | 4. fejezet – `image-3.png` |
+| 2 | `/api/message` hívása | A Python JSON-t ad vissza | ✅ | 4. fejezet – `image-3.png` |
+| 3 | `/api/info` ismételt hívása | Különböző backend hostnevek láthatók | ✅ | 4. fejezet – `image-4.png` |
+| 4 | `/api/compute` hívása | CPU-intenzív számítás fut le | ✅ | 4. fejezet – `image-3.png`; terhelés alatt: 6. fejezet – `image-7.png` |
+| 5 | Backend replikák ellenőrzése | Legalább két Python Pod fut | ✅ | 4. fejezet – `image-2.png`; 6. fejezet – `image-6.png` |
+| 6 | Erőforrás-fogyasztás vizsgálata | CPU- és memóriametrikák elérhetők | ✅ | 2. fejezet – `image.png` (`kubectl top nodes`); 6. fejezet – `image-6.png`, `image-7.png` (`kubectl top pods`) |
+| 7 | Load-generator terhelés növelése | A Python CPU-kihasználtsága nő | ✅ | 6. fejezet – `image-7.png` |
+| 8 | HPA megfigyelése | A replikák száma nő, legfeljebb 5-ig | ✅ | 6. fejezet – `image-8.png` |
+| 9 | Terhelés csökkentése | A replikák száma visszaáll 2-re | ✅ | 6. fejezet – `image-9.png` |
+| 10 | Python Pod törlése | A Kubernetes új Podot hoz létre | ✅ | 7. fejezet – `image-10.png` |
+| 11 | Nginx Pod törlése | A Kubernetes új Podot hoz létre | ✅ | 7. fejezet – `image-10.png` |
+| 12 | ConfigMap módosítása | A módosított konfiguráció érvénybe lép | ✅ | 8. fejezet – `image-11.png` (Nginx HTML); 9. fejezet – `image-15.png` (load-generator ConfigMap) |
+| 13 | Python image frissítése | A Kubernetes gördülő frissítést (rolling update) hajt végre | ✅ | 8. fejezet – `image-12.png` |
+| 14 | Telepítés Helmmel | Minden erőforrás települ | ✅ | 9. fejezet – `image-13.png`, `image-14.png` |
+| 15 | Frissítés Helmmel | A konfigurációváltozás érvénybe lép | ✅ | 9. fejezet – `image-15.png` |
+| 16 | Eltávolítás Helmmel | A Helm release törlődik, a namespace megmarad | ✅ | 9. fejezet – `image-16.png` |
+
+### Kötelező bizonyítékok (10.2 pont) – gyors útmutató
+
+| Követelmény | Hol látható |
+| :---------- | :---------- |
+| Működő Nginx frontend | 4. fejezet – `image-3.png` |
+| Sikeres kommunikáció a Python backenddel | 4. fejezet – `image-3.png` |
+| Két vagy több különböző Python backend hostname | 4. fejezet – `image-4.png` |
+| CPU-fogyasztás terhelésgenerálás közben | 6. fejezet – `image-7.png` |
+| HPA skálázás 2 replikáról többre | 6. fejezet – `image-8.png` |
+| HPA visszaskálázás 2 replikára | 6. fejezet – `image-9.png` |
+| Sikeres Helm telepítés és frissítés | 9. fejezet – `image-14.png`, `image-15.png` |
