@@ -8,7 +8,7 @@
 | **Kubernetes Namespace** | `x5nk3p` | 
 | **Klaszter elérése** | `kube@130.127.132.222` (SSH) | 
 | **Helm Chart neve** | `X5NK3PHW` (`helm/x5nk3phw`) | 
-| **GitHub Repository** | *(Írd ide a GitHub repód URL-jét)* | 
+| **GitHub Repository** | *https://github.com/RavetzkyAnna/kubernetes-homework.git* | 
 
 ## 1. Alkalmazás áttekintése (Application Overview)
 
@@ -145,7 +145,7 @@ A `http://130.127.132.222:30532` címen elérhető weboldalon keresztül tesztel
 
 A `load-generator-config` ConfigMap paramétereinek módosításával és a `python-load-generator` Deployment újraindításával (`kubectl rollout restart`) három terhelési szintet vizsgáltam:
 
-* **Experiment A (Low load – `INTERVAL=3`, `DURATION=1`, `CONCURRENCY=1`):** A A backend Podok CPU-terhelése az 50%-os küszöb alatt maradt, így a HPA megtartotta a minimális **2 replikát**.
+* **Experiment A (Low load – `INTERVAL=3`, `DURATION=1`, `CONCURRENCY=1`):** A backend Podok CPU-terhelése az 50%-os küszöb alatt maradt, így a HPA megtartotta a minimális **2 replikát**.
 
 * **Experiment B (High load – `INTERVAL=1`, `DURATION=10`, `CONCURRENCY=10`):** A `python-backend` Podok CPU-használata 50% fölé emelkedett, mire a HPA automatikusan új replikákat indított (legfeljebb 5-ig), szétosztva ezzel az egy Podra jutó terhelést.
 

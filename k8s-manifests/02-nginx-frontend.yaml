@@ -1,0 +1,132 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: x5nk3p
+data:
+  default.conf: |
+    server {
+        listen 80;
+        server_name localhost;
+
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+
+        location /api/ {
+            proxy_pass http://python-backend:5001;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+        }
+
+        location /health {
+            proxy_pass http://python-backend:5001/health;
+        }
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-html
+  namespace: x5nk3p
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="hu">
+    <head>
+      <meta charset="UTF-8">
+      <title>Kubernetes Two-Tier App – Ravetzky Anna (X5NK3P)</title>
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 780px; margin: 2.5rem auto; padding: 0 1rem; background: #f4f6f9; color: #1f2937; }
+        .card { background: #fff; padding: 1.75rem; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+        button { background: #2563eb; color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; cursor: pointer; font-size: 0.95rem; margin-right: 0.5rem; margin-bottom: 0.5rem; }
+        button:hover { background: #1d4ed8; }
+        pre { background: #0f172a; color: #38bdf8; padding: 1rem; border-radius: 8px; overflow-x: auto; min-height: 80px; }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <h1>Kubernetes Two-Tier Web Application</h1>
+        <p><strong>Hallgató:</strong> Ravetzky Anna | <strong>Neptun:</strong> X5NK3P</p>
+        <div>
+          <button onclick="callApi('/api/message')">GET /api/message</button>
+          <button onclick="callApi('/api/info')">GET /api/info</button>
+          <button onclick="callApi('/api/compute?seconds=3')">GET /api/compute (3s)</button>
+          <button onclick="callApi('/health')">GET /health</button>
+        </div>
+        <h3>Válasz a Python Backendtől:</h3>
+        <pre id="output">Kattints valamelyik gombra a kérés indításához...</pre>
+      </div>
+      <script>
+        async function callApi(path) {
+          const out = document.getElementById('output');
+          out.textContent = 'Kérés folyamatban: ' + path + ' ...';
+          try {
+            const res = await fetch(path);
+            const data = await res.json();
+            out.textContent = JSON.stringify(data, null, 2);
+          } catch (err) {
+            out.textContent = 'Hiba: ' + err;
+          }
+        }
+      </script>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-frontend
+  namespace: x5nk3p
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-frontend
+  template:
+    metadata:
+      labels:
+        app: nginx-frontend
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
+          volumeMounts:
+            - name: nginx-conf-vol
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+            - name: nginx-html-vol
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+      volumes:
+        - name: nginx-conf-vol
+          configMap:
+            name: nginx-config
+        - name: nginx-html-vol
+          configMap:
+            name: nginx-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-frontend
+  namespace: x5nk3p
+spec:
+  type: NodePort
+  selector:
+    app: nginx-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30532
